@@ -1,6 +1,7 @@
 # SDSU Parking Dashboard
 
 A React dashboard for checking parking availability across San Diego State University's parking structures, with a card grid, an interactive campus map, and one-tap directions.
+**Live Demo:** https://sdsu-parking-dashboard.vercel.app/ 
 
 > **Prototype:** occupancy data is simulated in the browser. There is no live data source yet (see the roadmap below). Map markers drawn with a dashed border are placed at approximate, unverified coordinates.
 
