@@ -1,16 +1,43 @@
-# React + Vite
+# SDSU Parking Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React dashboard for checking parking availability across San Diego State University's parking structures, with a grid view, a campus map, and one-tap directions.
 
-Currently, two official plugins are available:
+> **Prototype:** occupancy data is simulated in the browser. There is no live data source yet (see the roadmap below).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+![Dashboard screenshot](docs/screenshot.png)
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Grid and map views:** switch between cards for each structure and an SVG campus map.
+- **Color-coded availability:** green above 20% open, orange from 5–20%, red below 5%.
+- **Sorting:** by available spots, distance, or occupancy.
+- **Simulated live updates:** availability changes every 5 seconds, with a "last updated" timestamp.
+- **Directions:** opens Apple Maps on iPhone and iPad, and Google Maps everywhere else.
 
-## Expanding the ESLint configuration
+## Tech stack
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+React 19 · JavaScript · Vite · ESLint
+
+## Run it locally
+
+Requires Node.js 18 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+Then open the URL Vite prints (usually http://localhost:5173).
+
+## How it works
+
+- `src/App.jsx` holds the parking data in state and simulates updates with a `setInterval` that changes each structure's open spots by -3 to +3, kept between 0 and its capacity.
+- `src/components/ParkingCard.jsx` and `src/components/CampusMap.jsx` render the two views.
+- `src/utils/directions.js` detects the platform and builds the maps link.
+
+## Roadmap
+
+- [ ] Backend API (Express or FastAPI) serving occupancy from a simulated sensor feed
+- [ ] Convert to TypeScript
+- [ ] Unit tests (Vitest) for sorting and status logic
+- [ ] Deploy to Vercel
