@@ -1,89 +1,108 @@
-import { useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
+import Navbar from './components/Navbar';
 import ParkingCard from './components/ParkingCard';
-import CampusMap from './components/CampusMap';
 import './App.css';
 
-// SDSU Parking Structures - Real structures on campus
+// Loaded on demand so the grid view doesn't download the map library
+const CampusMap = lazy(() => import('./components/CampusMap'));
+
+// Sample parking data. locationVerified: coordinates match the structure in OpenStreetMap.
 const initialParkingData = [
   {
     id: 1,
     name: 'Parking Structure 1',
+    mapLabel: 'PS1',
     location: 'College Avenue',
     available: 142,
     total: 850,
     permitType: 'Student',
     distance: '0.2 mi',
-    coordinates: { lat: 32.7757, lng: -117.0719 }
+    coordinates: { lat: 32.7756, lng: -117.06727 },
+    locationVerified: true
   },
   {
     id: 2,
     name: 'Parking Structure 2',
+    mapLabel: 'PS2',
     location: 'Campus Drive',
     available: 89,
     total: 650,
     permitType: 'Student',
     distance: '0.3 mi',
-    coordinates: { lat: 32.7767, lng: -117.0689 }
+    coordinates: { lat: 32.77209, lng: -117.074 },
+    locationVerified: true
   },
   {
     id: 3,
     name: 'Parking Structure 3',
+    mapLabel: 'PS3',
     location: '55th Street',
     available: 234,
     total: 900,
     permitType: 'Student',
     distance: '0.4 mi',
-    coordinates: { lat: 32.7747, lng: -117.0659 }
+    coordinates: { lat: 32.77237, lng: -117.06637 },
+    locationVerified: true
   },
   {
     id: 4,
     name: 'Parking Structure 4',
+    mapLabel: 'PS4',
     location: 'Aztec Circle',
     available: 15,
     total: 780,
     permitType: 'Student',
     distance: '0.5 mi',
-    coordinates: { lat: 32.7727, lng: -117.0699 }
+    coordinates: { lat: 32.77134, lng: -117.06638 },
+    locationVerified: true
   },
   {
     id: 5,
     name: 'Parking Structure 5',
+    mapLabel: 'PS5',
     location: 'Canyon Crest Drive',
     available: 198,
     total: 720,
     permitType: 'Student',
     distance: '0.6 mi',
-    coordinates: { lat: 32.7717, lng: -117.0649 }
+    coordinates: { lat: 32.7717, lng: -117.0649 },
+    locationVerified: false
   },
   {
     id: 6,
     name: 'East Campus Parking',
+    mapLabel: 'East',
     location: 'Campanile Drive',
     available: 67,
     total: 450,
     permitType: 'Faculty/Staff',
     distance: '0.7 mi',
-    coordinates: { lat: 32.7777, lng: -117.0629 }
+    coordinates: { lat: 32.7777, lng: -117.0629 },
+    locationVerified: false
   },
   {
     id: 7,
     name: 'West Commons Parking',
+    mapLabel: 'West',
     location: 'Alvarado Road',
     available: 312,
     total: 580,
     permitType: 'Student',
     distance: '0.8 mi',
-    coordinates: { lat: 32.7707, lng: -117.0749 }
+    coordinates: { lat: 32.7707, lng: -117.0749 },
+    locationVerified: false
   },
   {
     id: 8,
     name: 'Stadium Parking',
+    mapLabel: 'Stadium',
     location: 'Aztec Bowl Drive',
     available: 421,
     total: 1200,
     permitType: 'Event/Student',
     distance: '1.0 mi',
-    coordinates: { lat: 32.7687, lng: -117.0639 }
+    coordinates: { lat: 32.7687, lng: -117.0639 },
+    locationVerified: false
   }
 ];
 
@@ -147,54 +166,32 @@ function App() {
 
   return (
     <div className="app">
-      <header className="header">
-        <div className="header-content">
-          <div className="header-top">
-            <div className="logo-section">
-              <h1>SDSU Parking</h1>
-              <p>Real-time parking availability across campus</p>
-            </div>
-            <div className="last-updated">
-              Last Updated
-              <span className="last-updated-time">{formatTime(lastUpdated)}</span>
-            </div>
-          </div>
+      <Navbar viewMode={viewMode} onViewChange={setViewMode} />
 
-          <div className="stats-bar">
-            <div className="stat-item">
-              <span className="stat-label">Available Now</span>
-              <span className="stat-value">{totalAvailable}</span>
-            </div>
-            <div className="stat-item">
-              <span className="stat-label">Total Spots</span>
-              <span className="stat-value">{totalSpots}</span>
-            </div>
-            <div className="stat-item">
-              <span className="stat-label">Open Structures</span>
-              <span className="stat-value">{structuresWithSpots}/{parkingData.length}</span>
-            </div>
+      <div className="stats-bar">
+        <div className="stats-content">
+          <div className="stat-item">
+            <span className="stat-value">{totalAvailable.toLocaleString('en-US')}</span>
+            <span className="stat-label">Available Now</span>
+          </div>
+          <div className="stat-item">
+            <span className="stat-value">{totalSpots.toLocaleString('en-US')}</span>
+            <span className="stat-label">Total Spots</span>
+          </div>
+          <div className="stat-item">
+            <span className="stat-value">{structuresWithSpots}/{parkingData.length}</span>
+            <span className="stat-label">Open Structures</span>
+          </div>
+          <div className="last-updated">
+            Updated <span className="last-updated-time">{formatTime(lastUpdated)}</span>
           </div>
         </div>
-      </header>
+      </div>
 
       <main className="main-content">
         <div className="section-header">
           <h2>All Parking Structures</h2>
           <div className="controls">
-            <div className="view-toggle">
-              <button
-                className={viewMode === 'grid' ? 'active' : ''}
-                onClick={() => setViewMode('grid')}
-              >
-                Grid
-              </button>
-              <button
-                className={viewMode === 'map' ? 'active' : ''}
-                onClick={() => setViewMode('map')}
-              >
-                Map
-              </button>
-            </div>
             {viewMode === 'grid' && (
               <div className="sort-controls">
                 <label htmlFor="sort-select">Sort by:</label>
@@ -220,7 +217,9 @@ function App() {
             ))}
           </div>
         ) : (
-          <CampusMap parkingData={parkingData} />
+          <Suspense fallback={<p className="loading">Loading map…</p>}>
+            <CampusMap parkingData={parkingData} />
+          </Suspense>
         )}
       </main>
     </div>
